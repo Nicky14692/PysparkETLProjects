@@ -93,7 +93,7 @@ def main():
             load_bronze_silver_layer(spark,config)
         elif "gold" in layers_config and layers_config["gold"].get("enabled", True) and layer=="gold":
             config=layers_config.get("gold",{})
-            load_bronze_layer(spark,config)    
+            load_gold_layer(spark,config)    
 
         
         logger.info("ETL pipeline completed successfully!")
