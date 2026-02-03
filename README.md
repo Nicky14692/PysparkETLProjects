@@ -90,13 +90,6 @@ python src/main.py
 pytest tests/ -v --cov=src
 ```
 
-## Development
-
-This project follows standard Python conventions:
-- Code formatting: Black (configured in pyproject.toml)
-- Linting: Pylint
-- Type hints: Optional but recommended
-
 ## Contributing
 
 1. Create a feature branch
@@ -104,6 +97,4 @@ This project follows standard Python conventions:
 3. Add tests for new functionality
 4. Submit a pull request
 
-## License
 
-MIT License
