@@ -14,8 +14,7 @@ def write_parquet(
     df: DataFrame,
     path: str,
     mode: str = "overwrite",
-    partition_by: Optional[list] = None,
-    compression: str = "snappy"
+    partition_by: Optional[list] = None
 ) -> None:
     """
     Write Spark DataFrame to Parquet format.
@@ -31,7 +30,7 @@ def write_parquet(
         None
     """
     try:
-        writer = df.write.mode(mode).option("compression", compression)
+        writer = df.write.mode(mode)
         
         if partition_by:
             writer = writer.partitionBy(partition_by)

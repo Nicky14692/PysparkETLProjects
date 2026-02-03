@@ -9,38 +9,38 @@ logging:
   level: "INFO"
   log_file: "logs/etl_pipeline.log"
 
-
-
-  
-  # OPTION 2: Multi-layer architecture (bronze/silver/gold)
-  # Uncomment the layers section below and comment out the above settings
-  # to use the lakehouse pattern
-  
-  layers:
+#
+layers:
     bronze:
       enabled: true
-      path: "data/bronze/"  # Raw data layer
+      input:
+        input_type: "csv"
+        input_path: "data/raw/"
+        options:
+          header: true
+          inferSchema: true
+          delimiter: ","
+      output_path: "data/bronze/"  # Raw data layer
+      table_name: "employee_data"
       transformations: []   # No transformations for bronze (raw data)
       write:
         type: "parquet"
-        mode: "overwrite"
-        options:
-          partition_by: [department,ingestion_date]
+        mode: "append"
+        partition_by: ["department","ingestion_date"]
   
     silver:
       enabled: true
+      table_name: "bronze_employee_data"
       path: "data/silver/"  # Cleaned and deduplicated data layer
       transformations:
         - type: "trim_whitespace"
           enabled: true
           params:
-            columns: null  # All string columns
-        
+            columns: null  # All string columns        
         - type: "remove_duplicates"
           enabled: true
           params:
-            subset: null  # All columns
-        
+            subset: null  # All columns        
         - type: "filter_nulls"
           enabled: true
           params:
@@ -48,29 +48,19 @@ logging:
       write:
         type: "parquet"
         mode: "overwrite"
-        options:
-          partition_by: [department,ingestion_date]
+        partition_by: ["department","ingestion_date"]
           
   
     gold:
       enabled: true
-      path: "data/gold/"  # Business-ready aggregated data layer
+      input_tables: "silver_employee_data"
+      output_path: "data/gold/"  # Business-ready aggregated data layer
       transformations:
         - type: "standardize_text"
           enabled: true
           params:
             columns: ["name", "city", "status"]
-            operations: ["trim", "upper"]
-        
-        - type: "cast_data_types"
-          enabled: true
-          params:
-            types:
-              age: "int"
-              salary: "double"
-              created_date: "date"
-              is_active: "boolean"
-        
+            operations: ["trim", "upper"]        
         - type: "replace_null_with_default"
           enabled: true
           params:
@@ -80,14 +70,7 @@ logging:
       write:
         type: "parquet"
         mode: "overwrite"
-        options:
-          partition_by: ["year", "month"]
+        partition_by: ["year", "month"]
           
   
-  CSV Output (single layer)
-  type: "csv"
-  path: "data/processed/"
-  mode: "overwrite"
-  options:
-    header: true
-    delimiter: ","
+  

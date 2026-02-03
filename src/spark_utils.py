@@ -36,7 +36,7 @@ def get_spark_session(
     for key, value in kwargs.items():
         builder.config(key, value)
     
-    spark = builder.getOrCreate()
+    spark = builder.getOrCreate().enableHiveSupport()
     logger.info(f"Spark session created: {app_name} on {master}")
     
     return spark

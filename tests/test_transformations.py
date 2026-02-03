@@ -5,6 +5,8 @@ Unit tests for transformation functions
 import pytest
 from pyspark.sql import SparkSession
 from pyspark.sql.types import StructType, StructField, StringType, DateType, IntegerType
+from generic_utilities.trasformer_utilities import clean_text_columns, filter_nulls ,trim_whitespace, replace_null_with_default, extract_date_features, remove_duplicate_rows, replace_values, validate_numeric_columns, standardize_text, cast_data_types
+
 from datetime import date
 import sys
 from pathlib import Path
