@@ -1,0 +1,253 @@
+spark:
+  app_name: "PySpark ETL Pipeline"
+  master: "local[*]"
+  memory: "4g"
+  executor_memory: "2g"
+  executor_cores: 2
+
+logging:
+  level: "INFO"
+  log_file: "logs/etl_pipeline.log"
+
+# TRACEABILITY AND LINEAGE TRACKING
+traceability:
+  enabled: true
+  report_path: "logs/lineage_report.json"
+
+# INPUT CONFIGURATION - Choose one loader type
+input:
+  # CSV Loader
+  type: "csv"
+  path: "data/raw/"
+  options:
+    header: true
+    inferSchema: true
+    delimiter: ","
+  
+  # JSON Loader (uncomment to use)
+  # type: "json"
+  # path: "data/raw/"
+  # options:
+  #   multiline: false
+  
+  # JSON Lines Loader
+  # type: "jsonl"
+  # path: "data/raw/"
+  
+  # XML Loader (uncomment to use)
+  # type: "xml"
+  # path: "data/raw/"
+  # options:
+  #   row_tag: "record"
+  #   root_tag: "data"
+  
+  # PostgreSQL Loader
+  # type: "postgresql"
+  # table: "my_table"
+  # is_query: false
+  # database:
+  #   host: "localhost"
+  #   port: 5432
+  #   database: "mydb"
+  #   user: "postgres"
+  #   password: "password"
+  
+  # MySQL Loader
+  # type: "mysql"
+  # table: "my_table"
+  # is_query: false
+  # database:
+  #   host: "localhost"
+  #   port: 3306
+  #   database: "mydb"
+  #   user: "root"
+  #   password: "password"
+  
+  # SQL Server Loader
+  # type: "mssql"
+  # table: "my_table"
+  # is_query: false
+  # database:
+  #   host: "localhost"
+  #   port: 1433
+  #   database: "mydb"
+  #   user: "sa"
+  #   password: "password"
+  
+  # Oracle Loader
+  # type: "oracle"
+  # table: "my_table"
+  # is_query: false
+  # database:
+  #   host: "localhost"
+  #   port: 1521
+  #   service_name: "myservice"
+  #   user: "user"
+  #   password: "password"
+  
+  # Generic JDBC Loader
+  # type: "jdbc"
+  # table: "my_table"
+  # jdbc:
+  #   url: "jdbc:postgresql://localhost:5432/mydb"
+  #   driver: "org.postgresql.Driver"
+  #   user: "postgres"
+  #   password: "password"
+
+# TRANSFORMATIONS - List of transformations to apply
+transformations:
+  - type: "clean_text"
+    enabled: false
+    params:
+      columns: ["name", "description"]
+  
+  - type: "remove_duplicates"
+    enabled: false
+    params:
+      subset: null  # null = all columns, or specify ["col1", "col2"]
+  
+  - type: "trim_whitespace"
+    enabled: false
+    params:
+      columns: null  # null = all string columns, or specify specific columns
+  
+  - type: "replace_null_with_default"
+    enabled: false
+    params:
+      values:
+        age: 0
+        name: "Unknown"
+        salary: 0.0
+  
+  - type: "replace_values"
+    enabled: false
+    params:
+      replacements:
+        status:
+          active: "A"
+          inactive: "I"
+        region:
+          north: "N"
+          south: "S"
+  
+  - type: "standardize_text"
+    enabled: false
+    params:
+      columns: ["name", "city"]
+      operations: ["trim", "upper"]  # Can also include: "lower", "title", "remove_special"
+  
+  - type: "validate_numeric"
+    enabled: false
+    params:
+      columns: ["age", "salary", "score"]
+      remove_invalid: false  # Set to true to remove rows with invalid numeric values
+  
+  - type: "cast_data_types"
+    enabled: false
+    params:
+      types:
+        age: "int"
+        salary: "double"
+        created_date: "date"
+        is_active: "boolean"
+  
+  - type: "filter_nulls"
+    enabled: false
+    params:
+      columns: null  # null = all columns, or specify ["col1", "col2"]
+  
+  - type: "extract_date_features"
+    enabled: false
+    params:
+      date_column: "created_date"
+      prefix: "date"
+
+# OUTPUT CONFIGURATION
+# Option 1: Single output (backward compatible)
+output:
+  type: "parquet"
+  path: "data/processed/"
+  mode: "overwrite"  # overwrite, append, ignore, error
+  options:
+    partition_by: null  # ["region", "year"]
+    compression: "snappy"  # snappy, gzip, none
+  
+  # OPTION 2: Multi-layer architecture (bronze/silver/gold)
+  # Uncomment the layers section below and comment out the above settings
+  # to use the lakehouse pattern
+  
+  # layers:
+  #   bronze:
+  #     enabled: true
+  #     path: "data/bronze/"  # Raw data layer
+  #     transformations: []   # No transformations for bronze (raw data)
+  #     write:
+  #       type: "parquet"
+  #       mode: "overwrite"
+  #       options:
+  #         compression: "snappy"
+  #
+  #   silver:
+  #     enabled: true
+  #     path: "data/silver/"  # Cleaned and deduplicated data layer
+  #     transformations:
+  #       - type: "trim_whitespace"
+  #         enabled: true
+  #         params:
+  #           columns: null  # All string columns
+  #       
+  #       - type: "remove_duplicates"
+  #         enabled: true
+  #         params:
+  #           subset: null  # All columns
+  #       
+  #       - type: "filter_nulls"
+  #         enabled: true
+  #         params:
+  #           columns: null  # All columns
+  #     write:
+  #       type: "parquet"
+  #       mode: "overwrite"
+  #       options:
+  #         partition_by: null
+  #         compression: "snappy"
+  #
+  #   gold:
+  #     enabled: true
+  #     path: "data/gold/"  # Business-ready aggregated data layer
+  #     transformations:
+  #       - type: "standardize_text"
+  #         enabled: true
+  #         params:
+  #           columns: ["name", "city", "status"]
+  #           operations: ["trim", "upper"]
+  #       
+  #       - type: "cast_data_types"
+  #         enabled: true
+  #         params:
+  #           types:
+  #             age: "int"
+  #             salary: "double"
+  #             created_date: "date"
+  #             is_active: "boolean"
+  #       
+  #       - type: "replace_null_with_default"
+  #         enabled: true
+  #         params:
+  #           values:
+  #             age: 0
+  #             status: "Unknown"
+  #     write:
+  #       type: "parquet"
+  #       mode: "overwrite"
+  #       options:
+  #         partition_by: ["year", "month"]
+  #         compression: "snappy"
+  
+  # CSV Output (single layer)
+  # type: "csv"
+  # path: "data/processed/"
+  # mode: "overwrite"
+  # options:
+  #   header: true
+  #   delimiter: ","
