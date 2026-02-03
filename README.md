@@ -53,8 +53,8 @@ PysparkETLProjects/
 │   ├── main.py                     # Main entry point (CLI)
 │   ├── spark_utils.py              # Spark session utilities
 │   ├── transformations/            # Data transformation functions
-│   │   └── sample_transform.py
-│   └── generic_utilities/          # Shared utilities (writers, helpers)
+│   │   └── bnz_ingestion.py
+│   └── generic_utilities/          # Shared utilities (writers,transformers, helpers)
 │       └── writers.py              # Parquet/CSV write helpers
 ├── tests/                          # Unit tests
 │   └── test_transformations.py
@@ -64,7 +64,6 @@ PysparkETLProjects/
 ├── data/
 │   ├── raw/                        # Input data (place examples here)
 │   └── processed/                  # Pipeline outputs
-├── notebooks/                       # Exploration notebooks
 ├── logs/                            # Application logs
 ├── requirements.txt                 # Python dependencies
 ├── setup.py
@@ -84,13 +83,11 @@ spark:
   master: "local[*]"
   memory: "4g"
 
-input:
+layers:
   type: "csv"
   path: "data/raw/"
 
-output:
-  type: "parquet"
-  path: "data/processed/"
+
 ```
 
 ## Usage
@@ -99,7 +96,7 @@ Run the pipeline via Python (for local/dev). Example:
 
 ```bash
 python -m src.main --config config/config.yaml \
-  --loader csv --input-path data/raw/ --output-path data/processed/
+  --layer bronze 
 ```
 
 Notes:
@@ -113,10 +110,6 @@ Run unit tests and coverage:
 pytest tests/ -v --cov=src
 ```
 
-## Cleanup / Optional
-
-- A traceability utility was previously added and later removed from the active pipeline. If you want to remove leftover reference files (kept for reference), review `src/utils/` and delete as desired.
-
 ## Contributing
 
 1. Create a feature branch
@@ -124,7 +117,6 @@ pytest tests/ -v --cov=src
 3. Add/adjust unit tests
 4. Open a pull request for review
 
----
-If you want, I can also update README badges, add a quick start example dataset in `data/raw/`, or prepare a short CONTRIBUTING.md. Which would you like next?
+
 
 
